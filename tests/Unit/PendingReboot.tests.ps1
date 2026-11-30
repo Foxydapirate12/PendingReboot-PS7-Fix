@@ -16,7 +16,7 @@ InModuleScope $script:parentModule {
     Describe 'Test-PendingReboot' {
         Context 'CMM Client Utilities error handling' {
             It 'Attempts to query CCM Client Utilities but fails with a warning' {
-                Mock -CommandName Invoke-WmiMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
+                Mock -CommandName Invoke-CIMMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
                     throw 'this is a test (CCM)'
                 }
                 Test-PendingReboot -ErrorVariable err
@@ -25,78 +25,78 @@ InModuleScope $script:parentModule {
         }
 
         Context 'Generic error handling' {
-            It 'Attempts to query the registry via WMI but fails with error' {
-                Mock -CommandName Invoke-WmiMethod -MockWith { throw 'this is a test' }
+            It 'Attempts to query the registry via CIM but fails with error' {
+                Mock -CommandName Invoke-CIMMethod -MockWith { throw 'this is a test' }
                 Test-PendingReboot -ErrorVariable err
                 $err.Count | Should -Not -Be 0
             }
         }
 
-        Context 'Testing specific number of Invoke-WmiMethod cmdlet calls' {
-            Mock -Verifiable -CommandName Invoke-WmiMethod -MockWith {}
+        Context 'Testing specific number of Invoke-CIMMethod cmdlet calls' {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -MockWith {}
 
-            It 'Queries the registry/CCM via Invoke-WmiMethod, seven times' {
+            It 'Queries the registry/CCM via Invoke-CIMMethod, seven times' {
                 Test-PendingReboot
-                Assert-MockCalled -CommandName Invoke-WmiMethod -Times 7 -Exactly -Scope It
+                Assert-MockCalled -CommandName Invoke-CIMMethod -Times 7 -Exactly -Scope It
             }
 
-            It 'Queries the registry/CCM via Invoke-WmiMethod, skipping PendingFileRenameOperations, six times' {
+            It 'Queries the registry/CCM via Invoke-CIMMethod, skipping PendingFileRenameOperations, six times' {
                 Test-PendingReboot -SkipPendingFileRenameOperationsCheck
-                Assert-MockCalled -CommandName Invoke-WmiMethod -Times 6 -Exactly -Scope It
+                Assert-MockCalled -CommandName Invoke-CIMMethod -Times 6 -Exactly -Scope It
             }
 
-            It 'Queries the registry via Invoke-WmiMethod, skipping CCM Client Utilities, six times' {
+            It 'Queries the registry via Invoke-CIMMethod, skipping CCM Client Utilities, six times' {
                 Test-PendingReboot -SkipConfigurationManagerClientCheck
-                Assert-MockCalled -CommandName Invoke-WmiMethod -Times 6 -Exactly -Scope It
+                Assert-MockCalled -CommandName Invoke-CIMMethod -Times 6 -Exactly -Scope It
             }
 
-            It 'Queries the registry via Invoke-WmiMethod, skipping both PFRO and CCM, five times' {
+            It 'Queries the registry via Invoke-CIMMethod, skipping both PFRO and CCM, five times' {
                 Test-PendingReboot -SkipConfigurationManagerClientCheck -SkipPendingFileRenameOperationsCheck
-                Assert-MockCalled -CommandName Invoke-WmiMethod -Times 5 -Exactly -Scope It
+                Assert-MockCalled -CommandName Invoke-CIMMethod -Times 5 -Exactly -Scope It
             }
 
-            It 'Queries the registry/CCM via Invoke-WmiMethod with Alternate Credentials, seven times' {
+            It 'Queries the registry/CCM via Invoke-CIMMethod with Alternate Credentials, seven times' {
                 $password = ConvertTo-SecureString -String 'superSecretPassword' -AsPlainText -Force
                 $psCredential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList @('userName', $password)
                 Test-PendingReboot -Credential $psCredential
-                Assert-MockCalled -CommandName Invoke-WmiMethod -Times 7 -Exactly -ParameterFilter { $Credential }
+                Assert-MockCalled -CommandName Invoke-CIMMethod -Times 7 -Exactly -ParameterFilter { $Credential }
             }
         }
 
         Context 'PSCustomObject Output all true' {
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" } -MockWith {
                 return @{
                     sNames = @('CapabilityIndex', 'RebootPending', 'ComponentDetect', 'DelayedPackages', 'Features on Demand')
                 }
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" } -MockWith {
                 return @{
                     sNames = @('CommitRequired', 'LastOnlineScanTimeForAppCategory', 'Power', 'RebootRequired', 'RequestedAppCategories')
                 }
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" } -MockWith {
                 return @{
                     sNames = @('JoinDomain', 'AvoidSpnSet')
                 }
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" } -MockWith {
                 return 'NewComputerName'
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" } -MockWith {
                 return @{
                     sValue = "OldName, NewName"
                 }
             }
 
-            Mock -Verifiable -CommandName Invoke-WmiMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
+            Mock -Verifiable -CommandName Invoke-CIMMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
                 return @{
                     ReturnValue         = 0
                     IsHardRebootPending = $true
@@ -124,39 +124,39 @@ InModuleScope $script:parentModule {
         }
 
         Context 'PSCustomObject Output all false' {
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" } -MockWith {
                 return @{
                     sNames = @('CapabilityIndex', 'ComponentDetect', 'DelayedPackages', 'Features on Demand')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" } -MockWith {
                 return @{
                     sNames = @('CommitRequired', 'LastOnlineScanTimeForAppCategory', 'Power', 'RequestedAppCategories')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" } -MockWith {
                 return @{
                     sNames = @('Parameters')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" } -MockWith {
                 return @{
                     sValue = $null
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' } -MockWith {
                 return @{
                     ReturnValue         = 0
                     IsHardRebootPending = $false
@@ -184,71 +184,71 @@ InModuleScope $script:parentModule {
         }
 
         Context 'Different output values from multiple ComputerName parameter values' {
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" -and $ComputerName -eq 'WKS01'} -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" -and $ComputerName -eq 'WKS01'} -MockWith {
                 return @{
                     sNames = @('CapabilityIndex', 'ComponentDetect', 'DelayedPackages', 'Features on Demand')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" -and $ComputerName -eq 'WKS02'} -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Component Based Servicing\" -and $ComputerName -eq 'WKS02'} -MockWith {
                 return @{
                     sNames = @('CapabilityIndex', 'ComponentDetect', 'DelayedPackages', 'Features on Demand', 'RebootPending')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" -and $ComputerName -eq 'WKS01' } -MockWith {
                 return @{
                     sNames = @('CommitRequired', 'LastOnlineScanTimeForAppCategory', 'Power', 'RequestedAppCategories')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Auto Update\" -and $ComputerName -eq 'WKS02' } -MockWith {
                 return @{
                     sNames = @('CommitRequired', 'LastOnlineScanTimeForAppCategory', 'Power', 'RebootRequired', 'RequestedAppCategories')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" -and $ComputerName -eq 'WKS01' } -MockWith {
                 return @{
                     sNames = @('Parameters')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Netlogon" -and $ComputerName -eq 'WKS02' } -MockWith {
                 return @{
                     sNames = @('AvoidSpnSet', 'JoinDomain', 'Parameters')
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" -and $ComputerName -eq 'WKS01' } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*ActiveComputerName\" -and $ComputerName -eq 'WKS02' } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" -and $ComputerName -eq 'WKS01' } -MockWith {
                 return 'ActiveComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*\ComputerName\" -and $ComputerName -eq 'WKS02' } -MockWith {
                 return 'NewComputerName'
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" -and $ComputerName -eq 'WKS01' } -MockWith {
                 return @{
                     sValue = $null
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $ArgumentList[1] -like "*Session Manager\" -and $ComputerName -eq 'WKS02' } -MockWith {
                 return @{
                     sValue = 'NewName, OldName'
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' -and $ComputerName -eq 'WKS01' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' -and $ComputerName -eq 'WKS01' } -MockWith {
                 return @{
                     ReturnValue         = 0
                     IsHardRebootPending = $false
@@ -256,7 +256,7 @@ InModuleScope $script:parentModule {
                 }
             }
 
-            Mock -CommandName Invoke-WmiMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' -and $ComputerName -eq 'WKS02' } -MockWith {
+            Mock -CommandName Invoke-CIMMethod -ParameterFilter { $Name -eq 'DetermineifRebootPending' -and $ComputerName -eq 'WKS02' } -MockWith {
                 throw 'CCM is not present on WKS02'
             }
 
